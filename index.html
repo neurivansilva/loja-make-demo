@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bela Make — Protótipo da Loja</title>
+<style>
+  :root{
+    --primary:#DB2777; --primary-dark:#BE185D; --primary-claro:#FCE7F3;
+    --novo:#3B82F6; --novo-claro:#DBEAFE;
+    --separando:#F59E0B; --separando-claro:#FEF3C7;
+    --rota:#8B5CF6; --rota-claro:#EDE9FE;
+    --entregue:#22C55E; --entregue-claro:#DCFCE7;
+    --warning:#D97706; --danger:#DC2626;
+    --texto:#1C1917; --cinza:#78716C; --fundo:#FDF2F8; --branco:#fff; --borda:#FBCFE8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:#4A044E;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:24px 8px}
+  .phone{width:400px;max-width:100%;height:820px;max-height:95vh;background:var(--fundo);border-radius:32px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5);border:6px solid #111}
+  @media(max-width:430px){body{padding:0}.phone{height:100vh;max-height:100vh;border-radius:0;border:none}}
+
+  header{background:linear-gradient(90deg,var(--primary),#E11D48);color:#fff;padding:13px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+  header .voltar{background:rgba(255,255,255,.25);border:none;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px;font-weight:600}
+  header h1{font-size:16px;font-weight:700;flex:1}
+  header .badge-demo{font-size:10px;background:#FDE047;color:#713F12;padding:2px 8px;border-radius:99px;font-weight:700}
+
+  .conteudo{flex:1;overflow-y:auto;padding:14px;position:relative}
+  .tela{display:none}
+  .tela.ativa{display:block;animation:entra .2s ease}
+  @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* HOME */
+  .logo{text-align:center;margin:22px 0 4px;font-size:46px}
+  .home-titulo{text-align:center;font-size:26px;font-weight:800;color:var(--primary)}
+  .home-sub{text-align:center;color:var(--cinza);font-size:13px;margin:4px 0 20px}
+  .persona{display:flex;align-items:center;gap:13px;background:var(--branco);border:1px solid var(--borda);border-radius:14px;padding:13px 15px;margin-bottom:10px;cursor:pointer;transition:.15s;width:100%;text-align:left}
+  .persona:hover{border-color:var(--primary);transform:translateY(-1px);box-shadow:0 5px 14px rgba(219,39,119,.18)}
+  .persona .icone{font-size:27px}
+  .persona .ordem{background:var(--primary);color:#fff;font-weight:800;font-size:13px;width:24px;height:24px;border-radius:99px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .persona b{display:block;font-size:15px;color:var(--texto)}
+  .persona span{font-size:12px;color:var(--cinza)}
+  .aviso-proto{margin-top:14px;background:#FEF9C3;border:1px solid #FDE047;border-radius:12px;padding:11px;font-size:12px;color:#713F12;line-height:1.5}
+
+  /* GERAL */
+  .card{background:var(--branco);border:1px solid var(--borda);border-radius:12px;padding:12px;margin-bottom:10px}
+  .secao-titulo{font-size:12px;font-weight:700;color:var(--cinza);text-transform:uppercase;letter-spacing:.5px;margin:14px 0 8px}
+  .btn{border:none;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;transition:.1s;width:100%}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-claro{background:var(--primary-claro);color:var(--primary-dark)}
+  .btn-verde{background:var(--entregue);color:#fff}
+  .btn-mini{width:auto;padding:8px 12px;font-size:13px}
+  .status{font-size:10px;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap}
+  .st-novo{background:var(--novo-claro);color:var(--novo)}
+  .st-separando{background:var(--separando-claro);color:#B45309}
+  .st-rota{background:var(--rota-claro);color:var(--rota)}
+  .st-entregue{background:var(--entregue-claro);color:#15803D}
+
+  /* VITRINE */
+  input[type=text],input[type=number]{width:100%;padding:11px;border:1px solid var(--borda);border-radius:10px;font-size:15px;background:#fff;margin-bottom:6px}
+  input:focus{outline:2px solid var(--primary);border-color:transparent}
+  .cats{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+  .cat{border:1px solid var(--borda);background:#fff;border-radius:99px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .cat.ativa{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .grade{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .prod{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:11px;text-align:center;position:relative}
+  .prod .emoji{font-size:32px}
+  .prod b{display:block;font-size:13px;margin:5px 0 2px;color:var(--texto)}
+  .prod .preco{color:var(--primary-dark);font-weight:800;font-size:14px;margin-bottom:7px}
+  .prod .esgotado{position:absolute;inset:0;background:rgba(255,255,255,.75);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--danger);font-size:13px}
+  .prod .baixo{position:absolute;top:6px;right:6px;font-size:9px;background:var(--separando-claro);color:#B45309;font-weight:800;padding:2px 6px;border-radius:99px}
+  .item-sacola{display:flex;align-items:center;gap:8px;background:var(--primary-claro);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px}
+  .item-sacola .stepper{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .stepper button{width:28px;height:28px;border-radius:8px;border:none;background:var(--primary);color:#fff;font-weight:800;cursor:pointer;font-size:15px}
+  .pag-opcoes,.tipo-toggle{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .pag{border:1px solid var(--borda);background:#fff;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;cursor:pointer}
+  .pag.ativa{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .total-box{background:var(--texto);color:#fff;border-radius:12px;padding:13px;margin:12px 0}
+  .total-box .grande{display:flex;justify-content:space-between;font-size:19px;font-weight:800}
+
+  /* FILA (KANBAN) */
+  .kanban{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch}
+  .coluna{min-width:265px;max-width:265px;background:#FBE7F1;border-radius:12px;padding:10px;flex-shrink:0}
+  .coluna h3{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:9px;display:flex;justify-content:space-between}
+  .kcard{background:#fff;border-radius:10px;padding:10px;margin-bottom:8px;border-left:4px solid var(--borda);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .kcard .topo{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+  .kcard .num{font-weight:800;font-size:15px}
+  .kcard .tempo{font-size:11px;font-weight:700;color:var(--cinza)}
+  .kcard .cli{font-size:13px;font-weight:600}
+  .kcard .its{font-size:12px;color:var(--cinza);margin:3px 0 6px}
+  .kcard .pgt{font-size:11px;font-weight:700;color:var(--primary-dark);margin-bottom:8px}
+  .dica-scroll{text-align:center;font-size:11px;color:var(--cinza);margin-bottom:8px}
+
+  /* ESTOQUE */
+  .est-linha{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--borda);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .est-linha .emoji{font-size:24px}
+  .est-linha .info{flex:1}
+  .est-linha b{font-size:13px;display:block}
+  .est-linha small{color:var(--cinza);font-size:12px}
+  .est-qtd{font-weight:800;font-size:16px;width:28px;text-align:center}
+  .est-qtd.baixo{color:var(--warning)}
+  .est-qtd.zero{color:var(--danger)}
+  .badge-baixo{font-size:9px;background:var(--separando-claro);color:#B45309;font-weight:800;padding:2px 6px;border-radius:99px}
+  .badge-zero{font-size:9px;background:#FEE2E2;color:var(--danger);font-weight:800;padding:2px 6px;border-radius:99px}
+
+  /* DASHBOARD */
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+  .kpi{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:11px;text-align:center}
+  .kpi b{display:block;font-size:20px;color:var(--primary-dark)}
+  .kpi span{font-size:11px;color:var(--cinza)}
+  .barra-linha{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:12px}
+  .barra-linha .rotulo{width:110px;color:var(--texto);font-weight:600;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .barra-linha .trilho{flex:1;background:var(--fundo);border-radius:99px;height:16px;overflow:hidden}
+  .barra-linha .preenchido{height:100%;border-radius:99px;background:var(--primary)}
+  .barra-linha .val{width:26px;text-align:right;font-weight:700}
+
+  .toast{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#15803D;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.3);display:none;z-index:50;white-space:nowrap}
+  .toast.show{display:block;animation:entra .2s ease}
+  .rodape-nota{text-align:center;font-size:10px;color:#D8B4CB;padding:8px 14px 14px;background:transparent}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <button class="voltar" id="btnVoltar" style="display:none" onclick="irPara('home')">←</button>
+    <h1 id="tituloHeader">Bela Make</h1>
+    <span class="badge-demo">PROTÓTIPO</span>
+  </header>
+
+  <div class="conteudo" id="scroller">
+
+    <!-- ============ HOME ============ -->
+    <div class="tela ativa" id="tela-home">
+      <div class="logo">💄</div>
+      <div class="home-titulo">Bela Make</div>
+      <div class="home-sub">Loja virtual de maquiagem — vendas pelo Instagram e WhatsApp (demo)</div>
+
+      <button class="persona" onclick="irPara('vitrine')">
+        <span class="ordem">1</span><span class="icone">🛍️</span>
+        <span><b>Vitrine da Cliente</b><span>Catálogo, sacola e pedido pelo WhatsApp</span></span>
+      </button>
+      <button class="persona" onclick="irPara('fila')">
+        <span class="ordem">2</span><span class="icone">📋</span>
+        <span><b>Fila de Pedidos</b><span>Da chegada do pedido até a entrega</span></span>
+      </button>
+      <button class="persona" onclick="irPara('estoque')">
+        <span class="ordem">3</span><span class="icone">📦</span>
+        <span><b>Estoque</b><span>Baixa automática e alerta de produto acabando</span></span>
+      </button>
+      <button class="persona" onclick="irPara('dashboard')">
+        <span class="ordem">4</span><span class="icone">📊</span>
+        <span><b>Dashboard de Vendas</b><span>Quanto vendeu e o que mais sai</span></span>
+      </button>
+
+      <div class="aviso-proto">
+        💡 <b>Roteiro de teste:</b> siga a ordem 1→4. Monte uma sacola na vitrine e envie o pedido:
+        ele entra na fila, dá baixa no estoque e soma no dashboard. Dados fictícios, sem conexão real.
+      </div>
+    </div>
+
+    <!-- ============ 1. VITRINE ============ -->
+    <div class="tela" id="tela-vitrine">
+      <div class="cats" id="listaCats"></div>
+      <div class="grade" id="listaProdutos"></div>
+
+      <div class="secao-titulo" id="tituloSacola" style="display:none">🛍️ Minha sacola</div>
+      <div id="itensSacola"></div>
+
+      <div id="checkout" style="display:none">
+        <div class="secao-titulo">Seus dados</div>
+        <input type="text" id="cliNome" placeholder="Seu nome">
+        <input type="text" id="cliFone" placeholder="Seu WhatsApp">
+        <div class="tipo-toggle">
+          <button class="pag ativa" id="tEntrega" onclick="setTipo('entrega')">🛵 Entrega em Altos</button>
+          <button class="pag" id="tRetirada" onclick="setTipo('retirada')">🏠 Retirar/combinar</button>
+        </div>
+        <div class="pag-opcoes" id="pagOpcoes"></div>
+        <div class="total-box" id="totalBox"></div>
+        <button class="btn btn-verde" onclick="enviarPedido()">💬 ENVIAR PEDIDO PELO WHATSAPP</button>
+      </div>
+    </div>
+
+    <!-- ============ 2. FILA ============ -->
+    <div class="tela" id="tela-fila">
+      <div class="dica-scroll">← deslize para ver as etapas →</div>
+      <div class="kanban" id="colunas"></div>
+    </div>
+
+    <!-- ============ 3. ESTOQUE ============ -->
+    <div class="tela" id="tela-estoque">
+      <div class="secao-titulo">📦 Produtos e quantidades</div>
+      <div id="estoqueLista"></div>
+    </div>
+
+    <!-- ============ 4. DASHBOARD ============ -->
+    <div class="tela" id="tela-dashboard">
+      <div class="secao-titulo">📊 Vendas — Bela Make</div>
+      <div class="kpis" id="kpis"></div>
+      <div class="secao-titulo">Mais vendidos</div>
+      <div class="card" id="grafTop"></div>
+      <div class="secao-titulo">Pedidos por etapa</div>
+      <div class="card" id="grafStatus"></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+  <div class="rodape-nota">Protótipo Bela Make v0.1 — maquete de demonstração · dados fictícios</div>
+</div>
+
+<script>
+// ================= DADOS =================
+let produtos = [
+  {id:1, n:'Batom Matte Vermelho', cat:'💋 Lábios', p:25, est:8, emoji:'💄'},
+  {id:2, n:'Batom Nude', cat:'💋 Lábios', p:25, est:2, emoji:'💄'},
+  {id:3, n:'Gloss Labial', cat:'💋 Lábios', p:18, est:10, emoji:'✨'},
+  {id:4, n:'Lápis de Boca', cat:'💋 Lábios', p:15, est:6, emoji:'✏️'},
+  {id:5, n:'Base Líquida Média', cat:'🌸 Face', p:45, est:5, emoji:'🧴'},
+  {id:6, n:'Pó Compacto', cat:'🌸 Face', p:35, est:3, emoji:'🪞'},
+  {id:7, n:'Blush Rosé', cat:'🌸 Face', p:28, est:7, emoji:'🌸'},
+  {id:8, n:'Corretivo', cat:'🌸 Face', p:22, est:0, emoji:'🖌️'},
+  {id:9, n:'Paleta Sombras Nude', cat:'👁 Olhos', p:60, est:4, emoji:'🎨'},
+  {id:10, n:'Máscara de Cílios', cat:'👁 Olhos', p:30, est:9, emoji:'👁️'},
+  {id:11, n:'Delineador', cat:'👁 Olhos', p:22, est:5, emoji:'🖊️'},
+  {id:12, n:'Kit Presente Completo', cat:'🎁 Kits', p:120, est:2, emoji:'🎁'},
+  {id:13, n:'Kit Lábios (batom + gloss)', cat:'🎁 Kits', p:38, est:5, emoji:'💝'},
+];
+const cats = [...new Set(produtos.map(p=>p.cat))];
+const min = m => Date.now() - m*60000;
+let seq = 105;
+let pedidos = [
+  {id:101, cliente:'Juliana Costa', fone:'89 98811-0001', itens:[{n:'Batom Matte Vermelho',p:25,q:1},{n:'Gloss Labial',p:18,q:1}], tipo:'retirada', pag:'PIX', status:'entregue', desde:min(180)},
+  {id:102, cliente:'Camila Rocha', fone:'89 98811-0002', itens:[{n:'Paleta Sombras Nude',p:60,q:1}], tipo:'entrega', pag:'Dinheiro', status:'rota', desde:min(25)},
+  {id:103, cliente:'Patrícia Melo', fone:'89 98811-0003', itens:[{n:'Base Líquida Média',p:45,q:1},{n:'Pó Compacto',p:35,q:1}], tipo:'entrega', pag:'PIX', status:'separando', desde:min(40)},
+  {id:104, cliente:'Vanessa Lima', fone:'89 98811-0004', itens:[{n:'Máscara de Cílios',p:30,q:2}], tipo:'retirada', pag:'Cartão', status:'novo', desde:min(5)},
+];
+
+const ROTULO = {novo:'📥 Novo', separando:'📦 Separando', rota:'🚚 Saiu p/ entrega', entregue:'✅ Entregue'};
+const CLS = {novo:'st-novo', separando:'st-separando', rota:'st-rota', entregue:'st-entregue'};
+const CORCOL = {novo:'#3B82F6', separando:'#F59E0B', rota:'#8B5CF6', entregue:'#22C55E'};
+
+// ================= ESTADO DA VITRINE =================
+let sacola = [];   // {id, q}
+let vit = {catAtiva:cats[0], tipo:'entrega', pag:'PIX'};
+
+// ================= HELPERS =================
+const R$ = v => 'R$ ' + v.toFixed(2).replace('.',',');
+const totalSacola = () => sacola.reduce((s,i)=>{const pr=produtos.find(p=>p.id===i.id);return s+pr.p*i.q},0);
+const totalPedido = p => p.itens.reduce((s,i)=>s+i.p*i.q,0);
+const minutos = p => Math.max(0, Math.floor((Date.now()-p.desde)/60000));
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+// ================= NAVEGAÇÃO =================
+const titulos = {home:'Bela Make', vitrine:'Vitrine — Catálogo', fila:'Fila de Pedidos', estoque:'Estoque', dashboard:'Dashboard'};
+function irPara(tela){
+  document.querySelectorAll('.tela').forEach(t=>t.classList.remove('ativa'));
+  document.getElementById('tela-'+tela).classList.add('ativa');
+  document.getElementById('tituloHeader').textContent = titulos[tela];
+  document.getElementById('btnVoltar').style.display = tela==='home' ? 'none' : 'block';
+  document.getElementById('scroller').scrollTop = 0;
+  render();
+}
+
+// ================= VITRINE =================
+function setCat(c){ vit.catAtiva=c; render(); }
+function setTipo(t){
+  vit.tipo=t;
+  document.getElementById('tEntrega').classList.toggle('ativa', t==='entrega');
+  document.getElementById('tRetirada').classList.toggle('ativa', t==='retirada');
+  render();
+}
+function setPag(p){ vit.pag=p; render(); }
+function addSacola(id){
+  const pr = produtos.find(p=>p.id===id);
+  const na = sacola.find(i=>i.id===id);
+  const jaNaSacola = na ? na.q : 0;
+  if(jaNaSacola >= pr.est){ alert('Só temos '+pr.est+' unidade(s) de '+pr.n+' em estoque.'); return; }
+  if(na) na.q++; else sacola.push({id, q:1});
+  render();
+}
+function mudaQtd(id,delta){
+  const item = sacola.find(i=>i.id===id); if(!item) return;
+  const pr = produtos.find(p=>p.id===id);
+  if(delta>0 && item.q>=pr.est){ alert('Só temos '+pr.est+' em estoque.'); return; }
+  item.q += delta;
+  if(item.q<=0) sacola = sacola.filter(i=>i.id!==id);
+  render();
+}
+function enviarPedido(){
+  if(sacola.length===0){ alert('Sacola vazia — adicione produtos.'); return; }
+  const nome = document.getElementById('cliNome').value.trim();
+  const fone = document.getElementById('cliFone').value.trim();
+  if(!nome){ alert('Informe seu nome. 😉'); return; }
+  const itens = sacola.map(i=>{const pr=produtos.find(p=>p.id===i.id);return {n:pr.n,p:pr.p,q:i.q}});
+  // baixa automática de estoque
+  sacola.forEach(i=>{ const pr=produtos.find(p=>p.id===i.id); pr.est=Math.max(0,pr.est-i.q); });
+  pedidos.push({id:seq++, cliente:nome, fone:fone||'—', itens, tipo:vit.tipo, pag:vit.pag, status:'novo', desde:Date.now()});
+  const resumo = itens.map(i=>i.q+'x '+i.n).join(', ');
+  alert('💬 No sistema real, abriria o WhatsApp da loja com a mensagem pronta:\n\n"Oi! Quero: '+resumo+' — total '+R$(totalPedido({itens}))+' ('+vit.pag+', '+(vit.tipo==='entrega'?'entrega':'retirada')+'). É a '+nome+'!"');
+  toast('✔ Pedido #'+(seq-1)+' recebido! Já está na Fila.');
+  sacola=[]; document.getElementById('cliNome').value=''; document.getElementById('cliFone').value='';
+  render();
+}
+
+// ================= FILA =================
+function avancar(id){
+  const p = pedidos.find(x=>x.id===id); if(!p) return;
+  if(p.status==='novo'){ p.status='separando'; }
+  else if(p.status==='separando'){ p.status = p.tipo==='entrega' ? 'rota' : 'entregue'; if(p.status==='entregue') toast('✅ Pedido #'+id+' retirado!'); }
+  else if(p.status==='rota'){ p.status='entregue'; toast('✅ Pedido #'+id+' entregue!'); }
+  p.desde=Date.now();
+  render();
+}
+
+// ================= ESTOQUE =================
+function mudaEstoque(id,delta){
+  const pr = produtos.find(p=>p.id===id);
+  pr.est = Math.max(0, pr.est+delta);
+  render();
+}
+
+// ================= RENDER =================
+function render(){
+  // ---- vitrine ----
+  document.getElementById('listaCats').innerHTML = cats.map(c=>
+    `<button class="cat ${c===vit.catAtiva?'ativa':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+  document.getElementById('listaProdutos').innerHTML = produtos.filter(p=>p.cat===vit.catAtiva).map(p=>`
+    <div class="prod">
+      ${p.est>0 && p.est<=3 ? '<span class="baixo">últimas unid.</span>':''}
+      <div class="emoji">${p.emoji}</div>
+      <b>${p.n}</b>
+      <div class="preco">${R$(p.p)}</div>
+      <button class="btn btn-primary btn-mini" style="width:100%" onclick="addSacola(${p.id})">+ Sacola</button>
+      ${p.est===0?'<div class="esgotado">ESGOTADO</div>':''}
+    </div>`).join('');
+
+  const temSacola = sacola.length>0;
+  document.getElementById('tituloSacola').style.display = temSacola?'block':'none';
+  document.getElementById('checkout').style.display = temSacola?'block':'none';
+  document.getElementById('itensSacola').innerHTML = sacola.map(i=>{
+    const pr = produtos.find(p=>p.id===i.id);
+    return `<div class="item-sacola"><span>${pr.emoji} <b>${pr.n}</b> · ${R$(pr.p)}</span>
+      <span class="stepper"><button onclick="mudaQtd(${i.id},-1)">−</button><b>${i.q}</b><button onclick="mudaQtd(${i.id},1)">+</button></span>
+    </div>`;
+  }).join('');
+  if(temSacola){
+    document.getElementById('pagOpcoes').innerHTML = ['PIX','Dinheiro','Cartão'].map(p=>
+      `<button class="pag ${p===vit.pag?'ativa':''}" onclick="setPag('${p}')">${p}</button>`).join('');
+    document.getElementById('totalBox').innerHTML =
+      `<div class="grande"><span>TOTAL</span><span>${R$(totalSacola())}</span></div>`;
+  }
+
+  // ---- fila ----
+  const ordem = ['novo','separando','rota','entregue'];
+  document.getElementById('colunas').innerHTML = ordem.map(st=>{
+    const doStatus = pedidos.filter(p=>p.status===st);
+    return `<div class="coluna">
+      <h3 style="color:${CORCOL[st]}">${ROTULO[st]} <span>${doStatus.length}</span></h3>
+      ${doStatus.map(p=>{
+        const botao =
+          st==='novo' ? `<button class="btn btn-primary btn-mini" onclick="avancar(${p.id})">📦 Separar produtos</button>` :
+          st==='separando' ? (p.tipo==='entrega'
+            ? `<button class="btn btn-primary btn-mini" onclick="avancar(${p.id})">🚚 Saiu p/ entrega</button>`
+            : `<button class="btn btn-verde btn-mini" onclick="avancar(${p.id})">🏠 Cliente retirou</button>`) :
+          st==='rota' ? `<button class="btn btn-verde btn-mini" onclick="avancar(${p.id})">✅ Entregue</button>` : '';
+        return `<div class="kcard" style="border-left-color:${CORCOL[st]}">
+          <div class="topo"><span class="num">#${p.id} ${p.tipo==='entrega'?'🚚':'🏠'}</span>
+            <span class="tempo">${st==='entregue'?'✓':'⏱ '+minutos(p)+' min'}</span></div>
+          <div class="cli">${p.cliente} · 📱 ${p.fone}</div>
+          <div class="its">${p.itens.map(i=>i.q+'× '+i.n).join(', ')}</div>
+          <div class="pgt">💰 ${R$(totalPedido(p))} · ${p.pag}</div>
+          ${botao}
+        </div>`;
+      }).join('') || `<div style="font-size:12px;color:var(--cinza);text-align:center;padding:10px 0">vazio</div>`}
+    </div>`;
+  }).join('');
+
+  // ---- estoque ----
+  document.getElementById('estoqueLista').innerHTML = [...produtos].sort((a,b)=>a.est-b.est).map(p=>`
+    <div class="est-linha">
+      <span class="emoji">${p.emoji}</span>
+      <span class="info"><b>${p.n} ${p.est===0?'<span class="badge-zero">ESGOTADO</span>':p.est<=3?'<span class="badge-baixo">ACABANDO</span>':''}</b>
+      <small>${p.cat} · ${R$(p.p)}</small></span>
+      <span class="stepper"><button onclick="mudaEstoque(${p.id},-1)">−</button></span>
+      <span class="est-qtd ${p.est===0?'zero':p.est<=3?'baixo':''}">${p.est}</span>
+      <span class="stepper"><button onclick="mudaEstoque(${p.id},1)">+</button></span>
+    </div>`).join('');
+
+  // ---- dashboard ----
+  const fat = pedidos.reduce((s,p)=>s+totalPedido(p),0);
+  const itensVendidos = pedidos.reduce((s,p)=>s+p.itens.reduce((x,i)=>x+i.q,0),0);
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi"><b>${pedidos.length}</b><span>Pedidos hoje</span></div>
+    <div class="kpi"><b>${R$(fat)}</b><span>Vendas registradas</span></div>
+    <div class="kpi"><b>${R$(pedidos.length?fat/pedidos.length:0)}</b><span>Ticket médio</span></div>
+    <div class="kpi"><b>${itensVendidos}</b><span>Itens vendidos</span></div>`;
+
+  const cont = {};
+  pedidos.forEach(p=>p.itens.forEach(i=>{cont[i.n]=(cont[i.n]||0)+i.q}));
+  const top = Object.entries(cont).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const maxT = Math.max(...top.map(t=>t[1]),1);
+  document.getElementById('grafTop').innerHTML = top.map(([n,q])=>`
+    <div class="barra-linha"><span class="rotulo">${n}</span>
+      <span class="trilho"><span class="preenchido" style="width:${q/maxT*100}%"></span></span>
+      <span class="val">${q}</span></div>`).join('');
+
+  const ordem2 = ['novo','separando','rota','entregue'];
+  const maxSt = Math.max(...ordem2.map(st=>pedidos.filter(p=>p.status===st).length),1);
+  document.getElementById('grafStatus').innerHTML = ordem2.map(st=>{
+    const n = pedidos.filter(p=>p.status===st).length;
+    return `<div class="barra-linha"><span class="rotulo">${ROTULO[st]}</span>
+      <span class="trilho"><span class="preenchido" style="width:${n/maxSt*100}%;background:${CORCOL[st]}"></span></span>
+      <span class="val">${n}</span></div>`;
+  }).join('');
+}
+render();
+</script>
+</body>
+</html>
